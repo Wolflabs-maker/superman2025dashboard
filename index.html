@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFLIX Dashboard: Superman B1 - Simple Past vs Present Perfect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #050505 0%, #0a0a1a 30%, #050505 70%, #1a0505 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .glass-ultra-premium {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .netflix-gradient {
+            background: linear-gradient(135deg, #E50914 0%, #B20710 50%, #8B0000 100%);
+        }
+        
+        .card-reveal {
+            opacity: 0;
+            transform: translateY(50px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        .exercise-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 28px;
+            margin: 20px 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.1), transparent);
+            transition: left 0.8s ease;
+        }
+        
+        .exercise-card:hover::before {
+            left: 100%;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(229, 9, 20, 0.4);
+            box-shadow: 0 40px 80px rgba(229, 9, 20, 0.2);
+        }
+        
+        .option-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 16px;
+            width: 100%;
+            margin: 10px 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(229, 9, 20, 0.3) 0%, transparent 70%);
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+        }
+        
+        .option-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .option-btn:hover {
+            border-color: #E50914;
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(229, 9, 20, 0.3);
+        }
+        
+        .correct-answer {
+            background: rgba(34, 197, 94, 0.2) !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.4) !important;
+            animation: correctPulse 1s ease-out;
+        }
+        
+        .incorrect-answer {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.4) !important;
+            animation: shake 0.5s ease-out;
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(229, 9, 20, 0.4);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .superman-quote {
+            background: linear-gradient(135deg, rgba(229, 9, 20, 0.15), rgba(59, 130, 246, 0.15));
+            animation: quoteFade 12s infinite;
+        }
+        
+        @keyframes quoteFade {
+            0%, 20%, 80%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .level-badge {
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .grammar-badge {
+            background: linear-gradient(45deg, #10b981, #059669);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="floating-particles" id="particles"></div>
+
+    <!-- Header -->
+    <header class="glass-ultra-premium mx-6 mt-6 p-8">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-6 md:mb-0">
+                <h1 class="text-5xl font-bold font-montserrat mb-3">WOLF<span class="text-red-500">FLIX</span></h1>
+                <p class="text-gray-300 font-space-mono text-lg">INTERACTIVE GRAMMAR LABORATORY</p>
+            </div>
+            <div class="text-center md:text-right">
+                <h2 class="text-3xl font-semibold mb-3">Superman & Lois</h2>
+                <div class="flex flex-wrap justify-center md:justify-end gap-3">
+                    <span class="level-badge">B1 LEVEL</span>
+                    <span class="grammar-badge">PAST TENSES</span>
+                    <span class="px-4 py-2 bg-purple-600 rounded-full text-sm font-bold">ORIGINS</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Dashboard -->
+    <div class="mx-6 mt-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="glass-ultra-premium p-6 text-center">
+            <div class="text-4xl font-bold netflix-gradient bg-clip-text text-transparent mb-2" id="totalScore">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-wide">Score</div>
+        </div>
+        <div class="glass-ultra-premium p-6 text-center">
+            <div class="text-4xl font-bold text-green-400 mb-2" id="correctAnswers">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-wide">Correct</div>
+        </div>
+        <div class="glass-ultra-premium p-6 text-center">
+            <div class="text-4xl font-bold text-yellow-400 mb-2" id="currentStreak">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-wide">Streak</div>
+        </div>
+        <div class="glass-ultra-premium p-6 text-center">
+            <div class="text-2xl font-bold text-purple-400 mb-2" id="currentLevel">Beginner</div>
+            <div class="text-sm text-gray-400 uppercase tracking-wide">Level</div>
+        </div>
+    </div>
+
+    <!-- Superman Quote -->
+    <div class="mx-6 mt-8 glass-ultra-premium p-8 text-center superman-quote">
+        <div class="text-6xl mb-4">🦸‍♂️</div>
+        <p class="text-2xl italic mb-4 font-light" id="supermanQuote">"The only way to know how strong you are is to keep testing your limits."</p>
+        <p class="text-sm text-gray-400 font-space-mono">- SUPERMAN</p>
+    </div>
+
+    <!-- Exercise Container -->
+    <div class="mx-6 mt-8 glass-ultra-premium p-8">
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold font-montserrat mb-4">Grammar Challenge</h2>
+            <p class="text-xl text-gray-300">Choose the correct tense: Simple Past or Present Perfect</p>
+            <div class="mt-4 text-sm text-gray-400">
+                <span class="bg-blue-600/20 px-3 py-1 rounded-full mr-2">Simple Past = Specific time</span>
+                <span class="bg-green-600/20 px-3 py-1 rounded-full">Present Perfect = Experience/Result</span>
+            </div>
+        </div>
+        
+        <div id="exerciseContainer" class="space-y-8">
+            <!-- Cards will appear here progressively -->
+        </div>
+        
+        <div class="text-center mt-12">
+            <button onclick="startExercises()" id="startBtn" class="netflix-gradient px-12 py-4 rounded-full text-xl font-bold hover:scale-105 transition-all duration-300">
+                🚀 Start Grammar Challenge
+            </button>
+        </div>
+    </div>
+
+    <!-- Classroom Questions Section -->
+    <div class="mx-6 mt-8 glass-ultra-premium p-8 hidden" id="classroomSection">
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold font-montserrat mb-4 text-red-500">Classroom Discussion</h2>
+            <p class="text-xl text-gray-300">Perfect for oral practice with your students!</p>
+        </div>
+        
+        <div id="discussionQuestions" class="space-y-6">
+            <!-- Discussion questions will appear here -->
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            score: 0,
+            correct: 0,
+            total: 0,
+            streak: 0,
+            level: 'Beginner',
+            currentCard: 0
+        };
+
+        // Superman Quotes
+        const quotes = [
+            "The only way to know how strong you are is to keep testing your limits.",
+            "You're much stronger than you think you are. Trust me.",
+            "Sometimes you have to take a leap of faith first.",
+            "Dreams save us. Dreams lift us up and transform us.",
+            "There is a right and a wrong in the universe.",
+            "You will give the people of Earth an ideal to strive towards."
+        ];
+
+        // Grammar Exercises - B1 Level
+        const exercises = [
+            {
+                question: "Superman _____ on Earth for over 30 years now.",
+                options: ["lived", "has lived", "was living"],
+                correct: 1,
+                explanation: "Present Perfect - duration from past to present"
+            },
+            {
+                question: "He _____ to Earth when he was a baby.",
+                options: ["has come", "came", "was coming"],
+                correct: 1,
+                explanation: "Simple Past - specific time in the past"
+            },
+            {
+                question: "Clark _____ many people since he became Superman.",
+                options: ["saved", "has saved", "was saving"],
+                correct: 1,
+                explanation: "Present Perfect - experience over time"
+            },
+            {
+                question: "Yesterday, he _____ a falling airplane.",
+                options: ["has caught", "caught", "was catching"],
+                correct: 1,
+                explanation: "Simple Past - specific time (yesterday)"
+            },
+            {
+                question: "Lois _____ Superman's identity for 5 years.",
+                options: ["knew", "has known", "was knowing"],
+                correct: 1,
+                explanation: "Present Perfect - duration continuing to now"
+            },
+            {
+                question: "They _____ married in 2018.",
+                options: ["have got", "got", "were getting"],
+                correct: 1,
+                explanation: "Simple Past - specific year (2018)"
+            },
+            {
+                question: "Superman _____ never _____ his mission to protect Earth.",
+                options: ["did/abandon", "has/abandoned", "was/abandoning"],
+                correct: 1,
+                explanation: "Present Perfect - experience (never)"
+            },
+            {
+                question: "Last week, he _____ with Batman in Gotham.",
+                options: ["has worked", "worked", "was working"],
+                correct: 1,
+                explanation: "Simple Past - specific time (last week)"
+            },
+            {
+                question: "The twins _____ a lot since they were born.",
+                options: ["changed", "have changed", "were changing"],
+                correct: 1,
+                explanation: "Present Perfect - change over time"
+            },
+            {
+                question: "In 2019, Clark _____ his job at the Daily Planet.",
+                options: ["has started", "started", "was starting"],
+                correct: 1,
+                explanation: "Simple Past - specific year (2019)"
+            }
+        ];
+
+        // Classroom Discussion Questions
+        const discussionQuestions = [
+            {
+                question: "What experiences have shaped you as a person?",
+                starter: "I have learned... I have experienced... This has made me...",
+                icon: "🌟"
+            },
+            {
+                question: "Tell me about a specific moment that changed your life.",
+                starter: "It happened when... I was... I felt... After that...",
+                icon: "⚡"
+            },
+            {
+                question: "What have you achieved in the last few years?",
+                starter: "I have accomplished... I have improved... I have become...",
+                icon: "🏆"
+            },
+            {
+                question: "Describe a childhood memory that you still remember clearly.",
+                starter: "When I was young, I... It was... I remember...",
+                icon: "👶"
+            },
+            {
+                question: "How has your hometown changed since you were a child?",
+                starter: "My hometown has... It used to be... Now it is...",
+                icon: "🏘️"
+            }
+        ];
+
+        // Initialize Dashboard
+        function initDashboard() {
+            createFloatingParticles();
+            rotateQuotes();
+        }
+
+        // Create floating particles
+        function createFloatingParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (20 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Start exercises
+        function startExercises() {
+            document.getElementById('startBtn').style.display = 'none';
+            revealNextCard();
+        }
+
+        // Reveal cards progressively
+        function revealNextCard() {
+            if (gameState.currentCard < exercises.length) {
+                const exercise = exercises[gameState.currentCard];
+                const container = document.getElementById('exerciseContainer');
+                
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'exercise-card card-reveal';
+                cardDiv.innerHTML = `
+                    <div class="text-center mb-6">
+                        <div class="inline-flex items-center justify-center w-16 h-16 netflix-gradient rounded-full text-2xl font-bold mb-4">
+                            ${gameState.currentCard + 1}
+                        </div>
+                        <h3 class="text-2xl font-semibold mb-4">${exercise.question}</h3>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        ${exercise.options.map((option, index) => 
+                            `<button onclick="checkAnswer(${gameState.currentCard}, ${index})" 
+                             class="option-btn">
+                                ${String.fromCharCode(65 + index)}) ${option}
+                             </button>`
+                        ).join('')}
+                    </div>
+                    
+                    <div class="feedback mt-6 hidden"></div>
+                `;
+                
+                container.appendChild(cardDiv);
+                
+                // Reveal with delay
+                setTimeout(() => {
+                    cardDiv.classList.add('revealed');
+                }, 100);
+                
+                gameState.currentCard++;
+            } else {
+                // Show classroom section
+                setTimeout(() => {
+                    document.getElementById('classroomSection').classList.remove('hidden');
+                    loadDiscussionQuestions();
+                }, 1000);
+            }
+        }
+
+        // Check answer
+        function checkAnswer(exerciseIndex, selectedOption) {
+            const exercise = exercises[exerciseIndex];
+            const cards = document.querySelectorAll('.exercise-card');
+            const currentCard = cards[exerciseIndex];
+            const buttons = currentCard.querySelectorAll('.option-btn');
+            const feedback = currentCard.querySelector('.feedback');
+            
+            gameState.total++;
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === exercise.correct) {
+                    btn.classList.add('correct-answer');
+                } else if (index === selectedOption && index !== exercise.correct) {
+                    btn.classList.add('incorrect-answer');
+                }
+            });
+            
+            if (selectedOption === exercise.correct) {
+                gameState.correct++;
+                gameState.streak++;
+                gameState.score += 15 + (gameState.streak * 5);
+                
+                feedback.innerHTML = `
+                    <div class="bg-green-900/40 border-2 border-green-500 rounded-xl p-6 text-center">
+                        <div class="text-4xl mb-3">✅</div>
+                        <p class="text-green-400 font-bold text-lg mb-2">Excellent!</p>
+                        <p class="text-sm text-gray-300">${exercise.explanation}</p>
+                        <p class="text-xs text-green-300 mt-3">+${15 + (gameState.streak * 5)} points (Streak: ${gameState.streak})</p>
+                    </div>
+                `;
+            } else {
+                gameState.streak = 0;
+                feedback.innerHTML = `
+                    <div class="bg-red-900/40 border-2 border-red-500 rounded-xl p-6 text-center">
+                        <div class="text-4xl mb-3">❌</div>
+                        <p class="text-red-400 font-bold text-lg mb-2">Not quite!</p>
+                        <p class="text-white mb-2">Correct: <strong>${exercise.options[exercise.correct]}</strong></p>
+                        <p class="text-sm text-gray-300">${exercise.explanation}</p>
+                    </div>
+                `;
+            }
+            
+            feedback.classList.remove('hidden');
+            updateStats();
+            
+            // Reveal next card after 3 seconds
+            setTimeout(() => {
+                revealNextCard();
+            }, 3000);
+        }
+
+        // Load discussion questions
+        function loadDiscussionQuestions() {
+            const container = document.getElementById('discussionQuestions');
+            
+            discussionQuestions.forEach((item, index) => {
+                setTimeout(() => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'exercise-card card-reveal';
+                    questionDiv.innerHTML = `
+                        <div class="text-center mb-6">
+                            <div class="text-5xl mb-4">${item.icon}</div>
+                            <h3 class="text-xl font-semibold mb-4 text-red-400">Classroom Question ${index + 1}</h3>
+                            <p class="text-lg mb-6">${item.question}</p>
+                        </div>
+                        
+                        <div class="bg-black/30 rounded-xl p-6">
+                            <p class="text-sm text-gray-400 mb-2">💬 <strong>Speaking Starter:</strong></p>
+                            <p class="text-base text-gray-200 italic">"${item.starter}"</p>
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-blue-400">👥 Perfect for pair work or group discussion!</p>
+                        </div>
+                    `;
+                    
+                    container.appendChild(questionDiv);
+                    
+                    setTimeout(() => {
+                        questionDiv.classList.add('revealed');
+                    }, 200);
+                }, index * 800);
+            });
+        }
+
+        // Update Statistics
+        function updateStats() {
+            document.getElementById('totalScore').textContent = gameState.score.toLocaleString();
+            document.getElementById('correctAnswers').textContent = gameState.correct;
+            document.getElementById('currentStreak').textContent = gameState.streak;
+            
+            // Update level
+            if (gameState.score >= 2000) gameState.level = 'Superman';
+            else if (gameState.score >= 1500) gameState.level = 'Hero';
+            else if (gameState.score >= 1000) gameState.level = 'Advanced';
+            else if (gameState.score >= 500) gameState.level = 'Intermediate';
+            
+            document.getElementById('currentLevel').textContent = gameState.level;
+        }
+
+        // Rotate quotes
+        function rotateQuotes() {
+            let currentQuote = 0;
+            setInterval(() => {
+                document.getElementById('supermanQuote').textContent = `"${quotes[currentQuote]}"`;
+                currentQuote = (currentQuote + 1) % quotes.length;
+            }, 12000);
+        }
+
+        // Initialize on load
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
